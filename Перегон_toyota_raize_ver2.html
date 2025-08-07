@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Путевые точки маршрута - Toyota Raize</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 50%;
+            height: 200%;
+            background: rgba(255,255,255,0.05);
+            transform: rotate(35deg);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .toyota-badge {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: #e60012;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.2em;
+            box-shadow: 0 5px 15px rgba(230,0,18,0.3);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            flex: 1;
+            min-width: 200px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #e60012 0%, #ff4458 100%);
+        }
+
+        .stat-card .label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #2a5298;
+        }
+
+        .km-input-container {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .km-input-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .km-input {
+            padding: 12px 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            font-size: 1em;
+            background: rgba(255,255,255,0.9);
+            min-width: 200px;
+        }
+
+        .km-input:focus {
+            outline: none;
+            border-color: white;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.3);
+        }
+
+        .km-label {
+            color: white;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .btn-find {
+            background: white;
+            color: #11998e;
+            font-weight: bold;
+        }
+
+        .btn-find:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(17,153,142,0.3);
+        }
+
+        .nearest-info {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border-left: 4px solid #38ef7d;
+            display: none;
+        }
+
+        .nearest-info.active {
+            display: block;
+        }
+
+        .nearest-title {
+            font-weight: bold;
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        .nearest-item {
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .distance-diff {
+            background: #ff9800;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .controls {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .control-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42,82,152,0.1);
+        }
+
+        .filter-select {
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 1em;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-select:hover {
+            border-color: #2a5298;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102,126,234,0.4);
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-height: 600px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody tr {
+            transition: all 0.3s;
+            background: white;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f8f9ff;
+        }
+
+        tbody tr:hover {
+            background: #e8f0ff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .category-hotel { background: #e3f2fd; color: #1976d2; }
+        .category-food { background: #fff3e0; color: #f57c00; }
+        .category-gas { background: #f3e5f5; color: #7b1fa2; }
+        .category-service { background: #e8f5e9; color: #388e3c; }
+        .category-shop { background: #fce4ec; color: #c2185b; }
+        .category-other { background: #e0f2f1; color: #00796b; }
+
+        .distance-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .link-btn {
+            color: #2a5298;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .link-btn:hover {
+            color: #667eea;
+            text-decoration: underline;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            position: relative;
+            background: white;
+            margin: 50px auto;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 15px;
+            animation: slideDown 0.3s;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42,82,152,0.1);
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            background: #f0f0f0;
+            transform: rotate(90deg);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e60012 0%, #ff4458 100%);
+            color: white;
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 8px 15px;
+            font-size: 0.9em;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .toyota-badge {
+                position: static;
+                display: inline-block;
+                margin-top: 15px;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+            }
+            
+            table {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 Путевые точки маршрута</h1>
+            <div class="subtitle">Владивосток - Краснодарский край (9700 км)</div>
+            <div class="subtitle" style="font-size: 0.9em; margin-top: 5px; opacity: 0.8;">
+                📍 Отсчет км от: Низководный мост Седанка - Де-Фриз (43.245118, 131.964246)
+            </div>
+            <div class="toyota-badge">TOYOTA RAIZE</div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="label">Всего точек</div>
+                <div class="value" id="totalPoints">80</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Гостиницы</div>
+                <div class="value" id="hotelCount">28</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Общепит</div>
+                <div class="value" id="foodCount">29</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">АЗС</div>
+                <div class="value" id="gasCount">10</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Общая дистанция</div>
+                <div class="value">9700 км</div>
+            </div>
+        </div>
+
+        <div class="km-input-container">
+            <div class="km-input-row">
+                <span class="km-label">🚗 Укажите текущий километр:</span>
+                <input type="number" class="km-input" id="kmInput" placeholder="Например: 1500">
+                <button class="btn btn-find" onclick="findNearestPoints()">Найти ближайшие точки</button>
+            </div>
+            <div class="nearest-info" id="nearestInfo">
+                <div class="nearest-title">📍 Ближайшие точки к вашему местоположению:</div>
+                <div id="nearestList"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="control-row">
+                <input type="text" class="search-box" id="searchInput" placeholder="🔍 Поиск по названию или адресу...">
+                <select class="filter-select" id="categoryFilter">
+                    <option value="">Все категории</option>
+                    <option value="Гостиницы">Гостиницы</option>
+                    <option value="Общепит">Общепит</option>
+                    <option value="АЗС">АЗС</option>
+                    <option value="Автосервис">Автосервис</option>
+                    <option value="Магазины">Магазины</option>
+                    <option value="Прочие">Прочие</option>
+                </select>
+                <button class="btn btn-primary" onclick="openAddModal()">
+                    <span>➕</span> Добавить точку
+                </button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>№</th>
+                        <th>Категория</th>
+                        <th>Название</th>
+                        <th>Адрес</th>
+                        <th>Расстояние</th>
+                        <th>Ссылка</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Данные будут загружены через JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Модальное окно -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Добавить точку</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="pointForm">
+                    <div class="form-group">
+                        <label for="category">Категория *</label>
+                        <select id="category" required>
+                            <option value="">Выберите категорию</option>
+                            <option value="Гостиницы">Гостиницы</option>
+                            <option value="Общепит">Общепит</option>
+                            <option value="АЗС">АЗС</option>
+                            <option value="Автосервис">Автосервис</option>
+                            <option value="Магазины">Магазины</option>
+                            <option value="Прочие">Прочие</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="name">Название *</label>
+                        <input type="text" id="name" required placeholder="Например: Гостиница Приморье">
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Адрес *</label>
+                        <input type="text" id="address" required placeholder="Например: ул. Ленина, 1, Владивосток">
+                    </div>
+                    <div class="form-group">
+                        <label for="distance">Расстояние от начальной точки (км) *</label>
+                        <input type="number" id="distance" step="0.1" required placeholder="Например: 100">
+                    </div>
+                    <div class="form-group">
+                        <label for="link">Ссылка</label>
+                        <input type="url" id="link" placeholder="https://example.com">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" onclick="closeModal()">Отмена</button>
+                <button class="btn btn-success" onclick="savePoint()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        let editingId = null;
+
+        // Данные маршрута
+        const routeData = `
+1;Гостиницы;Гостиница Приморье;Посьетская ул., 20, Владивосток;-19.5;https://clck.ru/3GXRH5
+2;Гостиницы;Гостиница Жемчужина;ул. Бестужева, 29, Владивосток;-19.5;https://clck.ru/3GXRon
+3;Гостиницы;Боярд, гостиница;ул. Тимирязева, 25, Уссурийск;79;https://clck.ru/3GXSdS
+4;Гостиницы;Арка (Гостиница);ул. Плеханова, 29, Уссурийск;80;https://clck.ru/3CjNtW
+5;Общепит;Сытый Боцман (столовая);ул. Некрасова, 64, Уссурийск;80;https://clck.ru/3CjNwJ
+6;Прочие;Т-Банк;Советская ул., 54, Уссурийск;79;https://clck.ru/3CjNxP
+7;Автосервис;Защита от сколов;улица Муравьёва, 71с8 Уссурийск;83;https://clck.ru/3CjNz9
+8;Автосервис;Павел Замена Масла;Новоникольское шоссе, 4Ас1, Уссурийск;84;https://clck.ru/3GXT2J
+9;Автосервис;Шины-оптима (шины и диски);Краснознамённая ул., 178Б, стр. 2, Уссурийск;80;https://clck.ru/3CjP3K
+10;Общепит;Смак столовая;Пролетарская ул., 56, село Монастырище;148;https://clck.ru/3CjP4y
+11;Общепит;Транзит, кафе;Шоссейная ул., 37, село Черниговка;168;https://clck.ru/3GXaYr
+12;Общепит;Эльдорадо Кафе;А-370, старое направление через Бикин, 219-й километр;510;https://clck.ru/3CjRa7
+13;АЗС;АЗС ННК;поворот на платную дорогу (объезд Хабаровска);720;https://clck.ru/3GXaxQ
+14;Гостиницы;Бира (Гостиница);Советская ул., 21, Биробиджан;940;https://clck.ru/3CEPNz
+15;Гостиницы;Ника Гостиница;Пионерская ул., 75Б, Биробиджан;940;https://clck.ru/3GXbKi
+16;Общепит;У Коляна (кафе за Биробиджаном);Центральная ул., 1/1, село Кирга;950;https://clck.ru/3CjRbB
+17;АЗС;Максим (кафе и АЗС ННК);Амурская область, Завитинский муниципальный округ;1300;https://clck.ru/3CjRcc
+18;Общепит;Транзит Кафе;Строительная ул., 1/1, село Гащенка;1480;https://clck.ru/3GXcPd
+19;Гостиницы;Хуторок (кафе-отель);Амурская область, Магдагачинский район, Р-297 Амур, 1211-й километр;1650;https://clck.ru/3CEPVK
+20;Гостиницы;Транзит (Кафе Отель Стоянка);Партизанская ул., 205, село Невер;1930;https://clck.ru/3CjReD
+21;АЗС;ННК (Последняя заправка перед долгим отсутствием заправок);Амурская область, Сковородинский муниципальный округ;2030;https://clck.ru/3CjRfq
+22;Общепит;Ерофей (стоянка, кафе, душ);Точка на карте 54.000849,121.998722;2090;https://clck.ru/3CjRio
+23;Гостиницы;Гостевой дом п. Ерофей Павлович;п. Ерофей Павлович, тел 89241445868 (Николай);2100;https://clck.ru/3GXcj7
+24;АЗС;АЗС Нефтемаркет;Забайкальский край, Могочинский район;2180;https://clck.ru/3CEPXv
+25;Гостиницы;Подорожник (Кафе Гостиница);Забайкальский край, Могочинский муниципальный округ;2180;https://clck.ru/3CjRkM
+26;Общепит;Кафе Вест (деревянный домик с едой) круглосуточно;Центральная ул., 1А, посёлок при станции Семиозёрный;2230;https://clck.ru/3CEPYq
+27;АЗС;Заправка Оазис;Забайкальский край, Могочинский муниципальный округ;2390;https://clck.ru/3CEPZu
+28;Гостиницы;Маяк (кафе, отель);Забайкальский край, Чернышевский район, Р-297 Амур, 424-й километр;2440;https://clck.ru/3CEPbA
+29;Гостиницы;Баракат (кафе, гостиница АЗС);Забайкальский край, Чернышевский район, пгт Чернышевск;2540;https://clck.ru/3CEPcU
+30;АЗС;Роснефть (первая после длительного перерыва в 600 км);Забайкальский край, Шилкинский район, село Васильевка;2640;https://clck.ru/3CjRmc
+31;Общепит;Наран кафе 24ч;Забайкальский край, Шилкинский район;2640;https://clck.ru/3CjRpN
+32;Магазины;Магазин Светофор в Чите;Шоссейная ул., 17, стр. 3Б, село Смоленка;2840;https://clck.ru/3CEPee
+33;АЗС;Роснефть (сразу за Читой);Угданский пр., 71А, Чита;2860;https://yandex.ru/maps/68/chita/
+34;Гостиницы;Толон (кафе гостиница) круглосуточно;Забайкальский край, Читинский район, село Колочное 2-е;2880;https://clck.ru/3CEPm9
+35;Общепит;Транзит, кафе;Забайкальский край, Улётовский муниципальный округ;2960;https://clck.ru/3GXdF7
+36;Общепит;У Марины Кафе;Забайкальский край, Хилокский район;3100;https://clck.ru/3CjRrb
+37;АЗС;Роснефть;Респ. Бурятия, Мухоршибирский р-н, а/д М55 'Байкал', 556 км;3400;https://clck.ru/3CjRuQ
+38;Гостиницы;Мотель Каспий(есть теплый бокс);Забайкальский край, Петровск-Забайкальский округ, Р-258 Байкал, 653-й километр;3300;https://clck.ru/3GXdWQ
+39;Прочие;Лев-гора;Республика Бурятия, муниципальное образование Тарбагатайское;3500;https://clck.ru/3CjRxZ
+40;Гостиницы;Кафе-отель Кочевник;Железнодорожная ул., 8, посёлок при станции Саянтуй;3500;https://clck.ru/3CEPAY
+41;Общепит;Байкальский Омуль (киоск в Бабушкине);Точка на карте 51.714387,105.860415;3700;https://clck.ru/3CEPBq
+42;Прочие;Поворот на Байкал;Р-258 Байкал, 185-й километр Кабанский район, Республика Бурятия;3800;https://clck.ru/3CEPDd
+43;Общепит;Хамар Дабан (Кафе на Байкале);-;3800;https://clck.ru/3CjRyu
+44;Гостиницы;Байкал Йети, гостевой дом;Береговая ул., 12, посёлок Утулик;3800;https://clck.ru/3GXe9U
+45;Гостиницы;Уютная Лиса, гостиница;Заречная ул., 6, Слюдянка;3800;https://clck.ru/3GXecw
+46;Общепит;Байкальский серпантин, кафе;п Култук;3900;https://clck.ru/3GXdt9
+47;Общепит;Каретный двор, кафе;Трактовая ул., 7А, п Большая Глубокая;3900;https://clck.ru/3GXf2g
+48;Гостиницы;Еловка Кафе Гостиница;Иркутская область, Ангарский городской округ, Р-255 Сибирь, 1855-й километр;4000;https://clck.ru/3CjS2o
+49;Гостиницы;Старший сын (кафе гостиница);Майский пер., 11, посёлок Кутулик;4100;https://clck.ru/3CEQv6
+50;Общепит;Привет (Столовая в Тулуне) очень вкусно;Транспортная ул., 28В;4300;https://clck.ru/3CEPKK
+51;Общепит;Таежная. Кафе 24 ч;Школьная ул., 2, д. Булюшкина;4300;https://clck.ru/3CjS4P
+52;Гостиницы;Паллада (Кафе Гостиница);Сосновый пер., 7, Алзамай;4500;https://clck.ru/3CEPqa
+53;Гостиницы;У Причала Кафе Гостиница;Иркутская область, Тайшетский район;4600;https://clck.ru/3CjS6N
+54;Общепит;Медвежий угол;Трактовая ул., 150, д. Кускун;4900;https://clck.ru/3CjSCc
+55;Общепит;Кафе Можары;Красноярский край, Козульский район, посёлок Можарский;5100;https://clck.ru/3CjSFe
+56;Общепит;Bon Voyage;Красноярское ш., 7;5100;https://clck.ru/3CEPsd
+57;Общепит;Столовая № 1;ш. Байкал, 9Г, г. Ачинск;5200;https://clck.ru/3CEPtg
+58;Общепит;Кафе-шашлычная (Сразу за Кемерово);старая дорога, Кемеровский округ, Р-255 Сибирь, 245-й километр;5500;https://clck.ru/3CEPuL
+59;Общепит;Модное место, кафе;ул. Новосибирское ш., 7, Болотное;5600;https://clck.ru/3GXfj3
+60;Общепит;Шурпапа, кафе;Новосибирская область, Коченёвский район, Р-254, северный обход Новосибирска;5800;https://clck.ru/3GXfwG
+61;Гостиницы;У камина Кафе Гостиница;Новосибирская область, Барабинский район, Р-254 Иртыш, 1123-й километр;6100;https://clck.ru/3CjSGy
+62;Гостиницы;Гостиница Белобородово;Лесная ул., 2А, д. Белобородово;5800;https://clck.ru/3CEPuv
+63;Гостиницы;Кафе и отель Омич;Омская область, Калачинский район, Р-254 Иртыш, 899-й километр;6300;https://clck.ru/3CEPvk
+64;Автосервис;Курилотрансавто;Дорожная ул., 19, рабочий посёлок Красный Яр;6400;https://clck.ru/3CEQ3G
+65;Гостиницы;Уют-Парк, гостиница;Омская область, рабочий посёлок Крутинка;6600;https://clck.ru/3GXgv3
+66;Общепит;Кафе 777, кафе;Омская область, рабочий посёлок Крутинка;6600;https://clck.ru/3GXgxf
+67;Общепит;Закусочная № 297;Тюменская область, Ишимский район, Р-402, 297-й километр;6700;https://clck.ru/3CjSQ7
+68;Гостиницы;Раздолье кафе, гостиница;Курганская область, Макушинский округ, Р-254 Иртыш, 386-й километр;6900;https://clck.ru/3CEQ3y
+69;Общепит;Мельница, кафе;Курганская область, Лебяжьевский муниципальный округ;7000;https://clck.ru/3GXhY3
+70;Гостиницы;Круиз Кафе, гостиница (перед Уральским перевалом);Челябинская область, Чебаркульский район, Тимирязевское сельское поселение;7400;https://clck.ru/3CjSRa
+71;Гостиницы;Чишмы М-5, гостиница, кафе;Республика Башкортостан, Чишминский район;7800;https://clck.ru/3GXi6H
+72;Общепит;Йондоз Кафе 24ч;Центральная ул., 1А, д. Юлдузлы;7900;https://clck.ru/3CEQ5y
+73;Гостиницы;Ривьера, гостиница;Республика Татарстан, Бугульминский район, М-5 Урал;8000;https://clck.ru/3GXiE3
+74;Общепит;Вкусно — и точка;Московское ш., 18, Жигулёвск;8200;https://clck.ru/3CEQ7g
+75;Гостиницы;Мотель Саратов;Цветочная ул., 3, село Сторожевка;8700;https://clck.ru/3CjSV3
+76;Гостиницы;Машенька Кафе, гостиница;Саратовская область, Красноармейский район;8800;https://clck.ru/3CEQ9G
+77;Гостиницы;Прага Кафе Отель;квартал Промзона, литА, Камышин;8900;https://clck.ru/3CEQDU
+78;Общепит;Столовая в Калаче;Революционная ул., 1Б, Калач-на-Дону;9200;https://clck.ru/3CjSVx
+79;Общепит;Казачий Хуторъ, кафе;Казачья ул., 3, село Самарское;9500;https://clck.ru/3GXjQV
+80;Гостиницы;Гостинично-стояночный комплекс Престиж;Краснодарский край, Брюховецкий район;9700;https://clck.ru/3GXiu4
+`;
+
+        // Парсинг данных
+        let points = [];
+        const lines = routeData.trim().split('\n');
+        lines.forEach(line => {
+            const parts = line.split(';');
+            if (parts.length >= 6) {
+                points.push({
+                    id: parseInt(parts[0]),
+                    category: parts[1],
+                    name: parts[2],
+                    address: parts[3],
+                    distance: parseFloat(parts[4]),
+                    link: parts[5]
+                });
+            }
+        });
+
+        // Функция для получения класса категории
+        function getCategoryClass(category) {
+            const categoryMap = {
+                'Гостиницы': 'category-hotel',
+                'Общепит': 'category-food',
+                'АЗС': 'category-gas',
+                'Автосервис': 'category-service',
+                'Магазины': 'category-shop',
+                'Прочие': 'category-other'
+            };
+            return categoryMap[category] || 'category-other';
+        }
+
+        // Функция для отображения данных
+        function renderTable(data = points) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            data.forEach(point => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${point.id}</td>
+                    <td><span class="category-badge ${getCategoryClass(point.category)}">${point.category}</span></td>
+                    <td>${point.name}</td>
+                    <td>${point.address}</td>
+                    <td><span class="distance-badge">${point.distance} км</span></td>
+                    <td>${point.link ? `<a href="${point.link}" target="_blank" class="link-btn">Открыть</a>` : '-'}</td>
+                    <td class="actions">
+                        <button class="btn btn-edit" onclick="editPoint(${point.id})">✏️</button>
+                        <button class="btn btn-danger" onclick="deletePoint(${point.id})">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Открыть модальное окно для добавления
+        function openAddModal() {
+            editingId = null;
+            document.getElementById('modalTitle').textContent = 'Добавить точку';
+            document.getElementById('pointForm').reset();
+            document.getElementById('modal').style.display = 'block';
+        }
+
+        // Открыть модальное окно для редактирования
+        function editPoint(id) {
+            editingId = id;
+            const point = points.find(p => p.id === id);
+            
+            document.getElementById('modalTitle').textContent = 'Редактировать точку';
+            document.getElementById('category').value = point.category;
+            document.getElementById('name').value = point.name;
+            document.getElementById('address').value = point.address;
+            document.getElementById('distance').value = point.distance;
+            document.getElementById('link').value = point.link || '';
+            
+            document.getElementById('modal').style.display = 'block';
+        }
+
+        // Закрыть модальное окно
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            document.getElementById('pointForm').reset();
+            editingId = null;
+        }
+
+        // Сохранить точку
+        function savePoint() {
+            const category = document.getElementById('category').value;
+            const name = document.getElementById('name').value;
+            const address = document.getElementById('address').value;
+            const distance = parseFloat(document.getElementById('distance').value);
+            const link = document.getElementById('link').value;
+            
+            if (!category || !name || !address || isNaN(distance)) {
+                alert('Пожалуйста, заполните все обязательные поля');
+                return;
+            }
+            
+            if (editingId) {
+                // Редактирование существующей точки
+                const index = points.findIndex(p => p.id === editingId);
+                points[index] = {
+                    ...points[index],
+                    category,
+                    name,
+                    address,
+                    distance,
+                    link
+                };
+            } else {
+                // Добавление новой точки
+                const newId = Math.max(...points.map(p => p.id)) + 1;
+                points.push({
+                    id: newId,
+                    category,
+                    name,
+                    address,
+                    distance,
+                    link
+                });
+            }
+            
+            // Сортировка по расстоянию
+            points.sort((a, b) => a.distance - b.distance);
+            
+            // Обновление нумерации
+            points.forEach((point, index) => {
+                point.id = index + 1;
+            });
+            
+            updateStats();
+            renderTable();
+            closeModal();
+            
+            // Сохранение в localStorage
+            saveToLocalStorage();
+            
+            alert(editingId ? 'Точка успешно обновлена!' : 'Точка успешно добавлена!');
+        }
+
+        // Удалить точку
+        function deletePoint(id) {
+            const point = points.find(p => p.id === id);
+            if (confirm(`Вы уверены, что хотите удалить точку "${point.name}"?`)) {
+                points = points.filter(p => p.id !== id);
+                
+                // Обновление нумерации
+                points.forEach((point, index) => {
+                    point.id = index + 1;
+                });
+                
+                updateStats();
+                renderTable();
+                
+                // Сохранение в localStorage
+                saveToLocalStorage();
+                
+                alert('Точка успешно удалена!');
+            }
+        }
+
+        // Сохранение в localStorage
+        function saveToLocalStorage() {
+            try {
+                localStorage.setItem('roadTripPoints', JSON.stringify(points));
+            } catch (e) {
+                console.log('Не удалось сохранить в localStorage');
+            }
+        }
+
+        // Загрузка из localStorage
+        function loadFromLocalStorage() {
+            try {
+                const saved = localStorage.getItem('roadTripPoints');
+                if (saved) {
+                    return JSON.parse(saved);
+                }
+            } catch (e) {
+                console.log('Не удалось загрузить из localStorage');
+            }
+            return null;
+        }
+
+        // Функция поиска
+        function searchPoints() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            
+            let filtered = points;
+            
+            if (searchTerm) {
+                filtered = filtered.filter(point => 
+                    point.name.toLowerCase().includes(searchTerm) ||
+                    point.address.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            if (category) {
+                filtered = filtered.filter(point => point.category === category);
+            }
+            
+            renderTable(filtered);
+        }
+
+        // Функция поиска ближайших точек
+        function findNearestPoints() {
+            const kmInput = document.getElementById('kmInput').value;
+            if (!kmInput || kmInput < -20 || kmInput > 10000) {
+                alert('Пожалуйста, введите корректное значение километража (от -20 до 10000)');
+                return;
+            }
+            
+            const currentKm = parseFloat(kmInput);
+            
+            // Сортируем точки по расстоянию от текущей позиции
+            const sortedPoints = [...points].map(point => ({
+                ...point,
+                diff: Math.abs(point.distance - currentKm)
+            })).sort((a, b) => a.diff - b.diff);
+            
+            // Берем 5 ближайших точек
+            const nearest = sortedPoints.slice(0, 5);
+            
+            // Отображаем результаты
+            const nearestInfo = document.getElementById('nearestInfo');
+            const nearestList = document.getElementById('nearestList');
+            
+            nearestList.innerHTML = '';
+            nearest.forEach(point => {
+                const direction = point.distance > currentKm ? 'впереди' : 'позади';
+                const distanceText = point.distance > currentKm 
+                    ? `+${point.diff.toFixed(1)} км впереди` 
+                    : `-${point.diff.toFixed(1)} км позади`;
+                
+                const item = document.createElement('div');
+                item.className = 'nearest-item';
+                item.innerHTML = `
+                    <div>
+                        <strong>${point.name}</strong> 
+                        <span class="category-badge ${getCategoryClass(point.category)}">${point.category}</span>
+                        <br>
+                        <small style="color: #666;">${point.address}</small>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 0.9em; color: #666;">Отметка: ${point.distance} км</div>
+                        <span class="distance-diff">${distanceText}</span>
+                    </div>
+                `;
+                nearestList.appendChild(item);
+            });
+            
+            nearestInfo.classList.add('active');
+            
+            // Также фильтруем основную таблицу, показывая точки в радиусе 100 км
+            const nearbyPoints = points.filter(p => Math.abs(p.distance - currentKm) <= 100);
+            renderTable(nearbyPoints);
+            
+            // Прокручиваем к таблице
+            document.querySelector('.table-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Функция для сброса фильтра по километражу
+        function resetKmFilter() {
+            document.getElementById('nearestInfo').classList.remove('active');
+            document.getElementById('kmInput').value = '';
+            renderTable();
+        }
+
+        // Обновление статистики
+        function updateStats() {
+            document.getElementById('totalPoints').textContent = points.length;
+            document.getElementById('hotelCount').textContent = points.filter(p => p.category === 'Гостиницы').length;
+            document.getElementById('foodCount').textContent = points.filter(p => p.category === 'Общепит').length;
+            document.getElementById('gasCount').textContent = points.filter(p => p.category === 'АЗС').length;
+        }
+
+        // Инициализация
+        window.addEventListener('load', function() {
+            updateStats();
+            renderTable();
+            
+            // Обработчики событий
+            document.getElementById('searchInput').addEventListener('input', function() {
+                resetKmFilter();
+                searchPoints();
+            });
+            document.getElementById('categoryFilter').addEventListener('change', function() {
+                resetKmFilter();
+                searchPoints();
+            });
+            
+            // Обработчик для Enter в поле километража
+            document.getElementById('kmInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    findNearestPoints();
+                }
+            });
+        });
+
+        // Запасной вариант если window.load не сработает
+        setTimeout(function() {
+            if (document.getElementById('tableBody').innerHTML === '') {
+                updateStats();
+                renderTable();
+            }
+        }, 100);
+    </script>
+</body>
+</html>
